@@ -61,6 +61,7 @@ core = "1.5.0"
 ktor = "3.4.0"
 okio = "3.16.0"
 atomicfu = "0.33.0"
+collection = "1.6.0"
 
 [libraries]
 #tool
@@ -114,6 +115,7 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-hilt-lifecycle-viewmodel-compose = { group = "androidx.hilt", name ="hilt-lifecycle-viewmodel-compose", version.ref = "hiltViewModelCompose" }
+androidx-collection = { group = "androidx.collection", name = "collection", version.ref = "collection" }
 
 #kotlin
 kotlin-coroutines = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }

@@ -22,7 +22,7 @@ import kotlinx.serialization.json.Json
  * 负责 Ktor [HttpClient] 的具体实例化，包含序列化配置、超时拦截、日志打印及 SSL 证书策略。
  */
 class NetworkEngine(
-  private val config: NetworkConfig,
+  val config: NetworkConfig,
   // Ktor 使用配置函数(Plugin)替代了 OkHttp 的 Interceptor
   private val httpClientConfig: HttpClientConfig<*>.() -> Unit = {}
 ) {

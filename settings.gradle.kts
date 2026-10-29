@@ -42,6 +42,7 @@ include(":framework:config")
 include(":framework:startup")
 include(":framework:disklrucache-kmp")
 include(":framework:network-cache")
+include(":framework:network-cache-kmp")
 
 include(":core:base")
 include(":core:ui")

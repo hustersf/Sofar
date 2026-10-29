@@ -23,5 +23,6 @@ dependencies {
   implementation(libs.kotlinx.serialization)
 
   implementation(project(":framework:network-kmp"))
+  implementation(project(":framework:network-cache-kmp"))
   implementation(libs.ktor.client.core)
 }
