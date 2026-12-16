@@ -1,9 +1,14 @@
 package com.sofar.kmp.network
 
+import com.sofar.kmp.network.engine.NetworkConfig
 import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.HttpClientEngineConfig
+import io.ktor.client.engine.HttpClientEngineFactory
+import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.engine.darwin.DarwinClientEngineConfig
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCClass
 import kotlinx.cinterop.convert
 import platform.CoreFoundation.CFArrayAppendValue
 import platform.CoreFoundation.CFArrayCreateMutable
@@ -27,6 +32,52 @@ import platform.Security.SecTrustSetAnchorCertificatesOnly
 import platform.Security.SecTrustSetPolicies
 
 actual fun platform() = "iOS"
+
+/** iOS 固定使用 Darwin 引擎 */
+internal actual fun selectEngineFactory(config: NetworkConfig): HttpClientEngineFactory<HttpClientEngineConfig> = Darwin
+
+/**
+ * iOS 扩展项：注册到当前 client NSURLSession 的 NSURLProtocol 子类。
+ *
+ * replacesCertificatePolicy 保持 false：NSURLProtocol 可能只接管部分请求，其余请求仍需 SDK 证书策略。
+ */
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+internal class ProtocolClassExtension(val protocolClass: ObjCClass) : PlatformEngineExtension()
+
+/** iOS：在 NetworkConfig.build() 时校验扩展项，只接受 [ProtocolClassExtension] */
+internal actual fun validatePlatformExtensions(config: NetworkConfig) {
+  val unsupported = config.platformExtensions.filterNot { it is ProtocolClassExtension }
+  require(unsupported.isEmpty()) {
+    "Unsupported platform extensions on iOS: ${unsupported.map { it::class.simpleName }}"
+  }
+}
+
+/**
+ * iOS：汇总所有 protocol class（去重，保持注册顺序），只配置当前 Darwin client 自己的 NSURLSession。
+ * 自定义类插在 session 默认 protocolClasses 之前，不接管的请求仍由系统协议处理。
+ */
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+@Suppress("UNCHECKED_CAST")
+internal actual fun HttpClientConfig<*>.applyPlatformExtensions(config: NetworkConfig) {
+  val protocolClasses = config.platformExtensions
+    .filterIsInstance<ProtocolClassExtension>()
+    .map { it.protocolClass }
+    .distinct()
+  if (protocolClasses.isEmpty()) return
+
+  // 不能用 `this as? HttpClientConfig<DarwinClientEngineConfig>`：泛型擦除使强转恒成功，需按实际配置对象判断
+  (this as HttpClientConfig<HttpClientEngineConfig>).engine {
+    val darwin = this as? DarwinClientEngineConfig
+      ?: error("iOS protocol-class registration requires the Darwin engine, got ${this::class.simpleName}")
+    check(darwin.preconfiguredSession == null) {
+      "Cannot apply iOS protocol-class registration to a preconfigured NSURLSession: " +
+          "a preconfigured session bypasses per-client protocol injection."
+    }
+    darwin.configureSession {
+      this.protocolClasses = protocolClasses + (this.protocolClasses ?: emptyList<Any?>())
+    }
+  }
+}
 
 @OptIn(ExperimentalForeignApi::class)
 @Suppress("UNCHECKED_CAST")

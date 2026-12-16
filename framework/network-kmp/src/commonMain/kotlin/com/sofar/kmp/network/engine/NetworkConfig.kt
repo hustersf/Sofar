@@ -1,5 +1,8 @@
 package com.sofar.kmp.network.engine
 
+import com.sofar.kmp.network.PlatformEngineExtension
+import com.sofar.kmp.network.validatePlatformExtensions
+
 /**
  * 网络库全局配置类
  *
@@ -28,6 +31,9 @@ class NetworkConfig private constructor(builder: Builder) {
   val interceptors: List<NetworkInterceptor> = builder.interceptors.toList()
   val maxConcurrentRequests: Int = builder.maxConcurrentRequests
 
+  /** 平台引擎扩展项（build 时生成快照，之后不可变） */
+  internal val platformExtensions: List<PlatformEngineExtension> = builder.platformExtensions.toList()
+
   class Builder {
     internal var baseUrl: String = "https://api.yourcloud.com"
     internal var connectTimeout: Long = DEFAULT_TIMEOUT_MS
@@ -38,6 +44,7 @@ class NetworkConfig private constructor(builder: Builder) {
     internal var trustAll: Boolean = false
     internal val interceptors = mutableListOf<NetworkInterceptor>()
     internal var maxConcurrentRequests: Int = 0
+    internal val platformExtensions = mutableListOf<PlatformEngineExtension>()
 
     fun setBaseUrl(url: String) = apply { this.baseUrl = url }
     fun setConnectTimeout(connectTimeout: Long) = apply { this.connectTimeout = connectTimeout }
@@ -54,7 +61,17 @@ class NetworkConfig private constructor(builder: Builder) {
       this.maxConcurrentRequests = maxConcurrentRequests
     }
 
-    fun build() = NetworkConfig(this)
+    /**
+     * 添加平台引擎扩展项。common 代码也可以调用；实例由平台代码创建，
+     * 例如 Android 的 `localTlsExtension {}` / `okHttpExtension {}`。
+     * 扩展项在 SDK 所有配置之后应用，优先级最高。
+     */
+    fun addPlatformExtension(extension: PlatformEngineExtension) = apply {
+      this.platformExtensions.add(extension)
+    }
+
+    /** 构建配置；平台扩展项组合非法时抛 IllegalArgumentException */
+    fun build() = NetworkConfig(this).also { validatePlatformExtensions(it) }
   }
 
   companion object {

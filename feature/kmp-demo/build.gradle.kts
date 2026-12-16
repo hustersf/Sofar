@@ -25,4 +25,6 @@ dependencies {
   implementation(project(":framework:network-kmp"))
   implementation(project(":framework:network-cache-kmp"))
   implementation(libs.ktor.client.core)
+  implementation(libs.ktor.client.cio)
+  implementation(libs.okhttp)
 }

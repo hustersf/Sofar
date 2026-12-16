@@ -11,12 +11,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,13 +34,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sofar.kmp.demo.core.navigation.Navigator
 import com.sofar.kmp.demo.feature.network.service.HttpBinResponse
 import com.sofar.kmp.demo.feature.network.vm.NetworkDemoViewModel
 import com.sofar.kmp.network.openapi.api.model.Banner
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NetworkDemoScreen(
-  viewModel: NetworkDemoViewModel = viewModel()
+  navigator: Navigator,
+  viewModel: NetworkDemoViewModel = viewModel(),
 ) {
   val logs by viewModel.logs.collectAsStateWithLifecycle()
   val bannerResult by viewModel.bannerResult.collectAsStateWithLifecycle()
@@ -50,6 +60,23 @@ fun NetworkDemoScreen(
 
   Scaffold(
     modifier = Modifier.fillMaxSize(),
+    topBar = {
+      TopAppBar(
+        title = { Text("常规 API 请求演示") },
+        navigationIcon = {
+          IconButton(onClick = { navigator.goBack() }) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = "返回",
+            )
+          }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+          containerColor = MaterialTheme.colorScheme.primaryContainer,
+          titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+      )
+    },
     bottomBar = {
       BottomActionButtons(
         onGetClick = { viewModel.fetchBanners() },
@@ -63,11 +90,7 @@ fun NetworkDemoScreen(
         .fillMaxSize()
         .padding(horizontal = 16.dp)
     ) {
-      Text(
-        text = "KMP Network Demo",
-        style = MaterialTheme.typography.headlineSmall,
-        modifier = Modifier.padding(vertical = 12.dp)
-      )
+      Spacer(modifier = Modifier.height(12.dp))
 
       // 1. 结果展示区域
       ResultDisplayCard(

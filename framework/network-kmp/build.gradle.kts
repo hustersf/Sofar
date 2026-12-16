@@ -82,6 +82,7 @@ kotlin {
         // commonMain by default and will correctly pull the Android artifacts of any KMP
         // dependencies declared in commonMain.
         implementation(libs.ktor.client.okhttp)
+        implementation(libs.ktor.client.cio)
       }
     }
 

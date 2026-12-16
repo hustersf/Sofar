@@ -5,9 +5,15 @@ import androidx.lifecycle.viewModelScope
 import com.sofar.kmp.demo.feature.network.service.HttpBinResponse
 import com.sofar.kmp.demo.feature.network.service.HttpBinService
 import com.sofar.kmp.demo.feature.network.service.TestRequest
+import com.sofar.kmp.network.engine.NetworkConfig
+import com.sofar.kmp.network.engine.NetworkEngine
+import com.sofar.kmp.network.engine.configureOkHttp
 import com.sofar.kmp.network.openapi.OpenApiClient
 import com.sofar.kmp.network.openapi.SdkConfig
 import com.sofar.kmp.network.openapi.api.model.Banner
+import com.sofar.kmp.network.tls.ChainStatus
+import com.sofar.kmp.network.tls.LocalTlsEngine
+import com.sofar.kmp.network.tls.setLocalTls
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +26,6 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.getValue
 
 /**
  * 网络功能演示 ViewModel
@@ -111,6 +116,47 @@ class NetworkDemoViewModel : ViewModel() {
           log("receive #$receiveCount, url=${response.url}, cost=${cost}ms")
           _httpBinResult.value = response
         }
+    }
+  }
+
+  fun testLocalTlsRequest() {
+    val startTime = System.currentTimeMillis()
+    _logs.value = emptyList()
+    _bannerResult.value = null
+    _httpBinResult.value = null
+    _errorMessage.value = null
+    log("Local TLS / Platform Extension demo start")
+
+    viewModelScope.launch {
+      try {
+        val config = NetworkConfig.build {
+          setBaseUrl("https://192.168.0.60/")
+          setTrustAll(true)
+          setLocalTls {
+            setSni("device-cert.local")
+            setEngine(LocalTlsEngine.OKHTTP)
+            setVerifier { context ->
+              val accepted = context.chainStatus is ChainStatus.Trusted ||
+                  context.chainStatus is ChainStatus.ValidityOnly ||
+                  context.chainStatus is ChainStatus.NotChecked
+              log("Local TLS Verifier: sni=${context.sni}, peerHost=${context.peerHost}, status=${context.chainStatus}, accepted=$accepted")
+              accepted
+            }
+          }
+          configureOkHttp { builder ->
+            log("OkHttpCustomizer executed: custom OkHttpClient interceptors applied")
+          }
+        }
+        log("NetworkConfig built with LocalTls & platform extensions")
+        val engine = NetworkEngine(config)
+        log("NetworkEngine initialized successfully: baseUrl=${config.baseUrl}")
+        val cost = System.currentTimeMillis() - startTime
+        log("Local TLS & Platform Extension demo completed in ${cost}ms")
+        engine.close()
+      } catch (e: Exception) {
+        log("Local TLS demo catch: ${e.message}")
+        _errorMessage.value = "Local TLS Error: ${e.message}"
+      }
     }
   }
 
