@@ -32,6 +32,7 @@ import androidx.navigation3.runtime.NavKey
 import com.sofar.kmp.demo.core.navigation.Navigator
 import com.sofar.kmp.demo.feature.cache.navigation.CacheDemoNavKey
 import com.sofar.kmp.demo.feature.network.navigation.NetworkDemoNavKey
+import com.sofar.kmp.demo.feature.pqc.navigation.PqcDemoNavKey
 
 // 1. 定义功能项的数据结构
 data class LibraryFeature(
@@ -54,6 +55,11 @@ fun MainMenuScreen(navigator: Navigator) {
       title = "network-cache",
       description = "演示基于 network-ktor 的网络缓存库的使用",
       destination = CacheDemoNavKey
+    ),
+    LibraryFeature(
+      title = "PQC (Post-Quantum Crypto)",
+      description = "演示后量子密码 TLS 1.3 X25519MLKEM768 调研与验证",
+      destination = PqcDemoNavKey
     )
   )
 
@@ -69,7 +75,7 @@ fun MainMenuScreen(navigator: Navigator) {
       )
     }
   ) { innerPadding ->
-    // 使用 LazyColumn 渲染高效列表
+// 使用 LazyColumn 渲染高效列表
     LazyColumn(
       modifier = Modifier
         .fillMaxSize()
@@ -79,7 +85,7 @@ fun MainMenuScreen(navigator: Navigator) {
     ) {
       items(features) { feature ->
         LibraryFeatureItem(feature = feature) {
-          // 4. 触发导航跳转
+// 4. 触发导航跳转
           navigator.navigate(feature.destination)
         }
       }
@@ -108,7 +114,7 @@ fun LibraryFeatureItem(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween
     ) {
-      // 左侧文本说明区
+// 左侧文本说明区
       Column(modifier = Modifier.weight(1f)) {
         Text(
           text = feature.title,
@@ -124,7 +130,7 @@ fun LibraryFeatureItem(
         )
       }
 
-      // 右侧导航箭头
+// 右侧导航箭头
       Icon(
         imageVector = Icons.Default.ArrowForward,
         contentDescription = "进入演示",

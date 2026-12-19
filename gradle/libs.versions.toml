@@ -62,6 +62,7 @@ ktor = "3.4.0"
 okio = "3.16.0"
 atomicfu = "0.33.0"
 collection = "1.6.0"
+conscrypt = "2.10.0"
 
 [libraries]
 #tool
@@ -139,6 +140,7 @@ fetch2 = { group = "com.github.tonyofrancis.Fetch", name = "fetch2", version.ref
 fetch2-okhttp = { group = "com.github.tonyofrancis.Fetch", name = "fetch2okhttp", version.ref = "fetch2" }
 okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
 okio-fakefilesystem = { group = "com.squareup.okio", name = "okio-fakefilesystem", version.ref = "okio" }
+conscrypt-android = { group = "org.conscrypt", name = "conscrypt-android", version.ref = "conscrypt" }
 
 #image
 fresco = { group = "com.facebook.fresco", name = "fresco", version.ref = "fresco" }

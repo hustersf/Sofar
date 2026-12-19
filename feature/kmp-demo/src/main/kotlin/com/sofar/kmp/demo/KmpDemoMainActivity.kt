@@ -17,6 +17,7 @@ import com.sofar.kmp.demo.core.navigation.rememberNavigationState
 import com.sofar.kmp.demo.core.navigation.toEntries
 import com.sofar.kmp.demo.feature.cache.navigation.cacheEntry
 import com.sofar.kmp.demo.feature.network.navigation.networkEntry
+import com.sofar.kmp.demo.feature.pqc.navigation.pqcEntry
 import com.sofar.kmp.demo.navigation.MainNavKey
 import com.sofar.kmp.demo.navigation.mainEntry
 import com.sofar.kmp.demo.ui.theme.AppTheme
@@ -35,9 +36,10 @@ class KmpDemoMainActivity : ComponentActivity() {
           mainEntry(navigator)
           networkEntry(navigator)
           cacheEntry(navigator)
+          pqcEntry(navigator)
         }
 
-        // 顶层 Scaffold 负责消费 WindowInsets (状态栏、导航栏)
+// 顶层 Scaffold 负责消费 WindowInsets (状态栏、导航栏)
         Scaffold(
           modifier = Modifier.fillMaxSize()
         ) { innerPadding ->
